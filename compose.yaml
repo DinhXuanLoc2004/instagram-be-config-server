@@ -1,0 +1,22 @@
+services:
+  config-server:
+    container_name: config-server
+    image: config-server:${TAG_IMAGE}
+    build:
+        context: ./
+        dockerfile: Dockerfile.dev
+    develop:
+      watch:
+        - path: ./src
+          action: sync
+          target: /app/src
+        - path: ./pom.xml
+          action: rebuild
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

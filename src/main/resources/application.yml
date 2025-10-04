@@ -1,0 +1,35 @@
+server:
+  port: 8001
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active:
+    # - vault
+    - dev
+    - eureka
+    - actuator
+    - native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: 
+          # - classpath:shared/application.yml
+          # - classpath:shared/auth-service.yml
+          - classpath:shared
+          add-label-locations: false
+        health:
+          repositories:
+            application-default:
+              name: application
+              profiles: default
+            auth-service-default:
+              name: auth-service
+              profiles: default
+          down-health-status: DOWN
+
+logging:
+  level:
+    root: error

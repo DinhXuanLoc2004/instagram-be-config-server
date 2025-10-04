@@ -1,0 +1,51 @@
+# eureka
+eureka:
+  instance:
+    metadata-map:
+      management.port: ${management.server.port}
+
+# actuator
+management:
+  server:
+    port: 9999
+
+# gateway
+server:
+  port: 8888
+
+spring:
+  webflux:
+    base-path: /api/v1
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+          - RewritePath=/api/v1/(?<segment>.*), /${segment}
+          routes:
+          - id: auth-routes
+            uri: lb://auth-service
+            predicates:
+            - Path=/auth/{*segments}
+            filters:
+            - name: CircuitBreaker
+              args:
+                name: authCB
+                fallbackUri: forward:/fallback/auth/{segments}
+                statusCodes:
+                  - 500
+            - name: FallbackHeaders
+
+          - id: post-routes
+            uri: lb://post-service
+            predicates:
+            - Path=/post/{*segments}
+            filters:
+            - name: CircuitBreaker
+              args:
+                name: postCB
+                fallbackUri: forward:/fallback/post/{segments}
+                statusCodes: 
+                  - 500
+            - name: FallbackHeaders
+          
